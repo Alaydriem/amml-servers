@@ -3,12 +3,10 @@
 #USAGE flag "--name <name>" required=#true help="Mod name in kebab-case, for example headless-input"
 #USAGE flag "--title <title>" required=#true help="Display title, for example \"Headless Input\""
 #USAGE flag "--namespace <ns>" required=#true help="Mod namespace: amml (core mods) or alaydriem (every other mod)"
-#USAGE flag "--mc-version <version>" default="1.26.63" help="Minecraft Bedrock version for the README badge"
 set -euo pipefail
 
 name="${usage_name:-}"
 title="${usage_title:-}"
-mc_version="${usage_mc_version:-1.26.63}"
 namespace="${usage_namespace:-}"
 
 cd "${MISE_PROJECT_ROOT:-$(dirname "$0")/../..}"
@@ -30,10 +28,6 @@ if [ "$namespace" != "amml" ] && [ "$namespace" != "alaydriem" ]; then
   echo "init: --namespace must be amml (core mods) or alaydriem (every other mod). Got: '$namespace'" >&2
   exit 1
 fi
-if ! [[ "$mc_version" =~ ^[0-9]+(\.[0-9]+)+$ ]]; then
-  echo "init: --mc-version must look like 1.26.63. Got: '$mc_version'" >&2
-  exit 1
-fi
 
 # 2. Work out the snake-case name, and escape the title for the sed replacement.
 snake="${name//-/_}"
@@ -46,13 +40,13 @@ self=".mise/tasks/init"
 find . -type f ! -path './.git/*' ! -path './target/*' ! -path "./$self" -print0 \
   | while IFS= read -r -d '' file; do
       grep -Iq . "$file" || continue # skip binary and empty files
-      grep -qE '__(MOD|MOD_SNAKE|TITLE|MC_VERSION|NAMESPACE)__' "$file" || continue
+      grep -qE '__(MOD|MOD_SNAKE|TITLE|NAMESPACE)__' "$file" || continue
       sed -i \
         -e "s|__NAMESPACE__|$namespace|g" \
         -e "s|__MOD_SNAKE__|$snake|g" \
         -e "s|__MOD__|$name|g" \
         -e "s|__TITLE__|$title_sed|g" \
-        -e "s|__MC_VERSION__|$mc_version|g" \
+\
         "$file"
     done
 
@@ -62,8 +56,11 @@ sed -i '/<!-- init:begin -->/,/<!-- init:end -->/d' README.md
 # The lint exception is only for the placeholder crate names.
 sed -i '/^\[workspace.lints.rust\]$/,/^$/d' Cargo.toml
 
+# Import order depends on the crate name, so format once after the names are in.
+cargo fmt --all >/dev/null 2>&1 || true
+
 # 4. Stop if any token is left.
-left="$(grep -rIlE '__(MOD|MOD_SNAKE|TITLE|MC_VERSION|NAMESPACE)__' --exclude-dir=.git --exclude-dir=target . | grep -v "^\./$self$" || true)"
+left="$(grep -rIlE '__(MOD|MOD_SNAKE|TITLE|NAMESPACE)__' --exclude-dir=.git --exclude-dir=target . | grep -v "^\./$self$" || true)"
 if [ -n "$left" ]; then
   echo "init: placeholders are still in these files:" >&2
   echo "$left" >&2

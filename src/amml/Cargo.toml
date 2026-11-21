@@ -6,6 +6,7 @@ rust-version.workspace = true
 authors.workspace = true
 license.workspace = true
 publish.workspace = true
+autotests = false
 
 [lib]
 name = "__NAMESPACE_____MOD_SNAKE__"
@@ -13,14 +14,24 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 __MOD__-core.workspace = true
-amml-sdk.workspace = true
+amml-api.workspace = true
 amm-client.workspace = true
 amm-core.workspace = true
 curia.workspace = true
+serde.workspace = true
 
 [dev-dependencies]
+amml-api = { workspace = true, features = ["test"] }
 amm-client = { workspace = true, features = ["test-support"] }
 hcl-rs.workspace = true
+
+[[test]]
+name = "integration"
+path = "tests/integration.rs"
+
+[[example]]
+name = "write_manifest"
+path = "examples/write_manifest.rs"
 
 [lints]
 workspace = true
