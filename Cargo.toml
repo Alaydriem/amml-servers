@@ -3,7 +3,7 @@ resolver = "3"
 members = ["src/core", "src/amml"]
 
 [workspace.package]
-version = "26.63.0"
+version = "26.70.1"
 edition = "2024"
 rust-version = "1.98"
 authors = ["Charles R. Portwood II"]
@@ -11,10 +11,10 @@ license = "BSD-3-Clause"
 publish = false
 
 [workspace.dependencies]
-# Path dependencies until the release tag: AMML and the mod manager are not tagged for the v3 API yet.
-amm-client = { path = "../modmanager/crates/amm-client", default-features = false }
-amm-core = { path = "../modmanager/crates/amm-core" }
-amml-api = { path = "../amml/sdk/api" }
+# AMML and the mod manager at release tag 26.70.1 (the mod manager takes amml from the same tag).
+amm-client = { git = "https://github.com/Alaydriem/amml-modmanager.git", tag = "26.70.1", default-features = false }
+amm-core = { git = "https://github.com/Alaydriem/amml-modmanager.git", tag = "26.70.1" }
+amml-api = { git = "https://github.com/Alaydriem/amml.git", tag = "26.70.1" }
 curia = "=0.2.2"
 hcl-rs = "=0.19.8"
 serde_json = "1"
@@ -32,8 +32,3 @@ ureq = { version = "3", default-features = false, features = ["rustls-no-provide
 unwrap_used = "deny"
 expect_used = "deny"
 
-# The mod manager crates take amml-api from the git tag; use the local copy so one amml-api is in the graph.
-[patch."https://github.com/Alaydriem/amml.git"]
-amml-api = { path = "../amml/sdk/api" }
-amml-abi = { path = "../amml/loader/abi" }
-amml-runtime = { path = "../amml/loader/runtime" }

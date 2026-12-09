@@ -19,7 +19,8 @@ dependencies = [
 
 [[package]]
 name = "amm-abi"
-version = "26.70.0"
+version = "26.70.1"
+source = "git+https://github.com/Alaydriem/amml-modmanager.git?tag=26.70.1#e8969c4dd1a952c97e19fd085d8141f655ab587c"
 dependencies = [
  "amm-core",
  "amml-api",
@@ -28,7 +29,8 @@ dependencies = [
 
 [[package]]
 name = "amm-client"
-version = "26.70.0"
+version = "26.70.1"
+source = "git+https://github.com/Alaydriem/amml-modmanager.git?tag=26.70.1#e8969c4dd1a952c97e19fd085d8141f655ab587c"
 dependencies = [
  "amm-abi",
  "amm-core",
@@ -42,7 +44,8 @@ dependencies = [
 
 [[package]]
 name = "amm-core"
-version = "26.70.0"
+version = "26.70.1"
+source = "git+https://github.com/Alaydriem/amml-modmanager.git?tag=26.70.1#e8969c4dd1a952c97e19fd085d8141f655ab587c"
 dependencies = [
  "amml-abi",
  "amml-api",
@@ -60,10 +63,12 @@ dependencies = [
 [[package]]
 name = "amml-abi"
 version = "26.70.1"
+source = "git+https://github.com/Alaydriem/amml.git?tag=26.70.1#d352b3d2da5d3c08b50e89fe00134b4e447645f9"
 
 [[package]]
 name = "amml-api"
 version = "26.70.1"
+source = "git+https://github.com/Alaydriem/amml.git?tag=26.70.1#d352b3d2da5d3c08b50e89fe00134b4e447645f9"
 dependencies = [
  "amml-abi",
  "amml-runtime",
@@ -74,6 +79,7 @@ dependencies = [
 [[package]]
 name = "amml-data"
 version = "26.70.1"
+source = "git+https://github.com/Alaydriem/amml.git?tag=26.70.1#d352b3d2da5d3c08b50e89fe00134b4e447645f9"
 dependencies = [
  "hcl-rs",
  "pelite",
@@ -84,6 +90,7 @@ dependencies = [
 [[package]]
 name = "amml-derive"
 version = "26.70.1"
+source = "git+https://github.com/Alaydriem/amml.git?tag=26.70.1#d352b3d2da5d3c08b50e89fe00134b4e447645f9"
 dependencies = [
  "amml-data",
  "clap",
@@ -98,6 +105,7 @@ dependencies = [
 [[package]]
 name = "amml-runtime"
 version = "26.70.1"
+source = "git+https://github.com/Alaydriem/amml.git?tag=26.70.1#d352b3d2da5d3c08b50e89fe00134b4e447645f9"
 dependencies = [
  "amml-abi",
  "amml-data",
@@ -1007,7 +1015,7 @@ dependencies = [
 
 [[package]]
 name = "servers-amml"
-version = "26.63.0"
+version = "26.70.1"
 dependencies = [
  "amm-client",
  "amm-core",
@@ -1024,7 +1032,7 @@ dependencies = [
 
 [[package]]
 name = "servers-core"
-version = "26.63.0"
+version = "26.70.1"
 dependencies = [
  "rustls",
  "serde",
