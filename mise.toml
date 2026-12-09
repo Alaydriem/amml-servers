@@ -24,7 +24,7 @@ run = "cargo nextest run --workspace --no-tests=warn"
 [tasks.manifest]
 description = "Rewrites the uses block of src/amml/amml.hcl from the USES of the mod"
 dir = "{{config_root}}"
-run = "cargo run -q -p __MOD__-amml --example write_manifest"
+run = "cargo run -q -p servers-amml --example write_manifest"
 
 [tasks.compat]
 description = "Runs the AMML compat check of the packaged mod in dist/ against a game exe (--exe, required): which events and areas of the mod this build serves. Run package first"
@@ -39,23 +39,23 @@ mise --cd ../amml run compat -- --exe "${usage_exe:?--exe is required}" --mods "
 '''
 
 [tasks.package]
-description = "Builds dist/@__NAMESPACE__/__MOD__/ (__NAMESPACE_____MOD_SNAKE__.dll, amml.hcl), the release artifact"
+description = "Builds dist/@alaydriem/servers/ (alaydriem_servers.dll, amml.hcl), the release artifact"
 dir = "{{config_root}}"
 shell = "bash -c"
 run = '''
 set -e
-cargo build --release -p __MOD__-amml
-rm -rf dist/@__NAMESPACE__/__MOD__
-mkdir -p dist/@__NAMESPACE__/__MOD__
-cp target/release/__NAMESPACE_____MOD_SNAKE__.dll dist/@__NAMESPACE__/__MOD__/__NAMESPACE_____MOD_SNAKE__.dll
-cp src/amml/amml.hcl dist/@__NAMESPACE__/__MOD__/amml.hcl
-cp src/amml/icon.png dist/@__NAMESPACE__/__MOD__/icon.png
+cargo build --release -p servers-amml
+rm -rf dist/@alaydriem/servers
+mkdir -p dist/@alaydriem/servers
+cp target/release/alaydriem_servers.dll dist/@alaydriem/servers/alaydriem_servers.dll
+cp src/amml/amml.hcl dist/@alaydriem/servers/amml.hcl
+cp src/amml/icon.png dist/@alaydriem/servers/icon.png
 if find dist -name '*.pdb' | grep -q .; then echo "a .pdb is in dist/; debug symbols are never shipped"; exit 1; fi
-echo "built dist/@__NAMESPACE__/__MOD__"
+echo "built dist/@alaydriem/servers"
 '''
 
 [tasks.install]
-description = "Runs package, then copies dist/@__NAMESPACE__/__MOD__ into mods/amml/@__NAMESPACE__/__MOD__ of an AMML instance under %LOCALAPPDATA%/amml/instances (--instance, required). The mod's config/ stays. Close the game first: a running game locks the DLL"
+description = "Runs package, then copies dist/@alaydriem/servers into mods/amml/@alaydriem/servers of an AMML instance under %LOCALAPPDATA%/amml/instances (--instance, required). The mod's config/ stays. Close the game first: a running game locks the DLL"
 dir = "{{config_root}}"
 shell = "bash -c"
 usage = '''
@@ -70,13 +70,22 @@ lower() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
 instances="$(cd "$LOCALAPPDATA/amml/instances" 2> /dev/null && pwd -P)" || { echo "no folder $LOCALAPPDATA/amml/instances"; exit 1; }
 instance="$(cd "$instances/$name" 2> /dev/null && pwd -P)" || { echo "no instance folder $instances/$name"; exit 1; }
 [ "$(lower "$(dirname "$instance")")" = "$(lower "$instances")" ] || { echo "refusing $name: it resolves to $instance, which is not a folder of $instances"; exit 1; }
-case "$(lower "$(basename "$instance")")" in
-  1.26.63.01|1.26.63.01-p) echo "refusing $name: it resolves to $instance, a play instance; install into a test instance"; exit 1 ;;
-esac
 [ -f "$instance/Minecraft.Windows.exe" ] || { echo "no instance at $instance"; exit 1; }
 mise run package
-target="$instance/mods/amml/@__NAMESPACE__/__MOD__"
+target="$instance/mods/amml/@alaydriem/servers"
 mkdir -p "$target"
-cp -r dist/@__NAMESPACE__/__MOD__/. "$target/"
-echo "installed dist/@__NAMESPACE__/__MOD__ -> $target"
+cp -r dist/@alaydriem/servers/. "$target/"
+echo "installed dist/@alaydriem/servers -> $target"
 '''
+
+[tasks.ingame]
+description = "Packages servers and modmanager and runs them in game on an AMML test instance through amml's mod-neutral runner (mise run ingame-run, see docs/ingame.md in amml); the steps and checks are in scripts/ingame-steps.sh. Passes on 'ingame servers: pass'"
+dir = "{{config_root}}"
+shell = "bash -c"
+usage = '''
+flag "--instance <name>" required=#true help="The test instance folder under %LOCALAPPDATA%/amml/instances"
+flag "--amml <dir>" help="The amml checkout; default: AMML_DIR, else ../amml"
+flag "--modmanager <dir>" help="The modmanager checkout; default: AMML_MODMANAGER_DIR, else ../modmanager"
+flag "--world <level_id>" help="The world folder name under the instance's data_dir; default: the amml-test world"
+'''
+run = "bash scripts/ingame.sh"

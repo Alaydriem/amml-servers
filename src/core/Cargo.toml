@@ -1,11 +1,28 @@
 [package]
-name = "__MOD__-core"
+name = "servers-core"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 authors.workspace = true
 license.workspace = true
 publish.workspace = true
+autotests = false
+
+[dependencies]
+rustls.workspace = true
+webpki-roots.workspace = true
+ureq.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[[test]]
+name = "integration"
+path = "tests/integration.rs"
 
 [lints]
 workspace = true

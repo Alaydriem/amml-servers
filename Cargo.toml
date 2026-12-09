@@ -17,13 +17,23 @@ amm-core = { path = "../modmanager/crates/amm-core" }
 amml-api = { path = "../amml/sdk/api" }
 curia = "=0.2.2"
 hcl-rs = "=0.19.8"
+serde_json = "1"
+thiserror = "2"
+tempfile = "3"
+uuid = { version = "1", features = ["v5"] }
 serde = { version = "1.0.229", features = ["derive"] }
-__MOD__-core = { path = "src/core" }
-
-[workspace.lints.rust]
-# The placeholder crate names are not snake case. `mise run init` deletes this section.
-non_snake_case = "allow"
+servers-core = { path = "src/core" }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+webpki-roots = "1"
+log = { version = "0.4", features = ["max_level_info", "release_max_level_info"] }
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"] }
 
 [workspace.lints.clippy]
 unwrap_used = "deny"
 expect_used = "deny"
+
+# The mod manager crates take amml-api from the git tag; use the local copy so one amml-api is in the graph.
+[patch."https://github.com/Alaydriem/amml.git"]
+amml-api = { path = "../amml/sdk/api" }
+amml-abi = { path = "../amml/loader/abi" }
+amml-runtime = { path = "../amml/loader/runtime" }

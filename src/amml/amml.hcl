@@ -1,6 +1,6 @@
-namespace    = "__NAMESPACE__"
-name         = "__MOD__"
-entry        = "__NAMESPACE_____MOD_SNAKE__.dll"
+namespace    = "alaydriem"
+name         = "servers"
+entry        = "alaydriem_servers.dll"
 api_version  = 3
 
 uses {
@@ -18,6 +18,10 @@ uses {
       required = true
     }
     area "input.lease" {
+      version  = 1
+      required = true
+    }
+    area "network.server_list" {
       version  = 1
       required = true
     }
@@ -53,15 +57,15 @@ uses {
 }
 
 listing {
-  title       = "__TITLE__"
+  title       = "Servers"
   summary     = "TODO"
   description = <<-EOT
     TODO
   EOT
   authors     = ["Charles R. Portwood II"]
   license     = "BSD-3-Clause"
-  source      = "https://github.com/alaydriem/amml-__MOD__"
-  homepage    = "https://github.com/alaydriem/amml-__MOD__#readme"
+  source      = "https://github.com/alaydriem/amml-servers"
+  homepage    = "https://github.com/alaydriem/amml-servers#readme"
   tags        = ["TODO"]
   icon        = "icon.png"
 }

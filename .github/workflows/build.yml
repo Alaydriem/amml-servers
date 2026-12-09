@@ -7,11 +7,11 @@ on:
     branches: [master]
 
 env:
-  MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/__MOD__
+  MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/servers
 
 defaults:
   run:
-    working-directory: __MOD__
+    working-directory: servers
 
 jobs:
   build:
@@ -19,11 +19,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          path: __MOD__
+          path: servers
 
       - uses: jdx/mise-action@v2
         with:
-          working_directory: __MOD__
+          working_directory: servers
 
       - uses: taiki-e/install-action@nextest
 
@@ -32,8 +32,8 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            __MOD__/target
-          key: cargo-${{ hashFiles('__MOD__/Cargo.lock', '__MOD__/rust-toolchain.toml') }}
+            servers/target
+          key: cargo-${{ hashFiles('servers/Cargo.lock', 'servers/rust-toolchain.toml') }}
           restore-keys: |
             cargo-
 
@@ -43,5 +43,5 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: __NAMESPACE__-__MOD__-${{ github.sha }}-windows-x64
-          path: __MOD__/dist/@__NAMESPACE__/__MOD__/
+          name: alaydriem-servers-${{ github.sha }}-windows-x64
+          path: servers/dist/@alaydriem/servers/

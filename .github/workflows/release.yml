@@ -31,8 +31,8 @@ jobs:
       version: ${{ inputs.version }}
       amml_ref: ${{ inputs.amml_ref }}
       modmanager_ref: ${{ inputs.modmanager_ref }}
-      path: __MOD__
-      namespace: __NAMESPACE__
-      name: __MOD__
+      path: servers
+      namespace: alaydriem
+      name: servers
       package_task: package
       descriptor: src/amml/descriptor.hcl

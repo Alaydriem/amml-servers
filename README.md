@@ -1,32 +1,24 @@
 <div align="center">
 
-<img src="./assets/readme.png" alt="__TITLE__" width="256">
+<img src="./assets/readme.png" alt="Servers" width="256">
 
-# Alaydriem's __TITLE__
+# Alaydriem's Servers
 
-[![Release](https://img.shields.io/github/v/release/alaydriem/amml-__MOD__?include_prereleases)](https://github.com/alaydriem/amml-__MOD__/releases)
-[![Build](https://img.shields.io/github/actions/workflow/status/alaydriem/amml-__MOD__/build.yml?branch=master&label=build)](https://github.com/alaydriem/amml-__MOD__/actions/workflows/build.yml)
-[![License](https://img.shields.io/github/license/alaydriem/amml-__MOD__)](./LICENSE)
+[![Release](https://img.shields.io/github/v/release/alaydriem/amml-servers?include_prereleases)](https://github.com/alaydriem/amml-servers/releases)
+[![Build](https://img.shields.io/github/actions/workflow/status/alaydriem/amml-servers/build.yml?branch=master&label=build)](https://github.com/alaydriem/amml-servers/actions/workflows/build.yml)
+[![License](https://img.shields.io/github/license/alaydriem/amml-servers)](./LICENSE)
 [![AMML API 3](https://img.shields.io/badge/AMML_API-3-4A90D9)](https://github.com/alaydriem/amml)
 
 </div>
 
-<!-- init:begin -->
-> **This is the AMML mod template.** To start a new mod: click "Use this template" on GitHub, clone the new repo, then run:
->
-> ```powershell
-> mise trust
-> mise run init --name <kebab-name> --title "<Title>" --namespace <amml|alaydriem>
-> ```
->
-> `--namespace` is required: `amml` for the core mods, `alaydriem` for every other mod. `init` fills in every placeholder, removes this note, and deletes itself.
-<!-- init:end -->
-
-TODO: one-line summary of the mod.
+Customize the Servers tab with your own custom servers and prioritize the content that matters to you.
 
 ## Features
 
-TODO
+- Set your own custom **featured servers**, including regular Nethernet servers
+- Use a remote server list, or set your own servers in the mod settings.
+- See player count and server taglines from Nethernet settings
+- Set custom images and activities
 
 ## Installation
 
@@ -34,32 +26,113 @@ Install it with the [AMML launcher](https://github.com/alaydriem/amml/releases/l
 
 ## Configuration
 
-Settings are in the mod manager panel and saved to `mods/amml/@__NAMESPACE__/__MOD__/config/config.hcl`.
+Settings are in the mod manager panel and saved to `mods/amml/@alaydriem/servers/config/config.hcl`.
 
-TODO
+| Setting | Default | Description |
+| --- | --- | --- |
+| `source.mode` | `"list"` | `list` (My servers) or `url` (From a URL) |
+| `source.url` | `""` | The server list file, for `url` mode |
+| `servers[].name` | | Server name |
+| `servers[].host`, `servers[].port` | port `19132` | The join address |
+| `servers[].motd` | `""` | Tagline under the name; empty uses the server's own name |
+| `servers[].description` | `""` | Banner and detail page text |
+| `servers[].background`, `logo`, `card` | | Images picked in the panel (1920 × 1080, 480 × 270, 480 × 270) |
+| `servers[].details` | `""` | A details file URL for this server |
 
-## Building
+The first server is the banner. The tab lists at most 16 servers.
 
-Requires Windows x64, [mise](https://mise.jdx.dev), rustup and [cargo-nextest](https://nexte.st). `Cargo.toml` has path dependencies on the AMML checkout (`../amml/sdk/api`) and the mod manager checkout (`../modmanager/crates/amm-client`, `amm-core`), so the three repos sit side by side. They become git dependencies on release tags when the API is released.
+## Server details files
 
-```powershell
-mise trust
-mise run preflight
-mise run package
-mise run test
+Both URL settings take JSON files in one format, **server details format 1**:
+
+| File | Setting | Holds |
+| --- | --- | --- |
+| Server list file | `source.url` (From a URL) | A JSON **array** of server objects. The array is the whole Servers tab, in its order. |
+| Details file | `servers[].details` (My servers) | **One** server object. It fills only the fields you left empty in the panel. |
+
+Any `http://` or `https://` URL that serves the file works, with up to 3 redirects: a GitHub Gist "Raw" link, GitHub Pages or any static web host. Don't use Discord attachment links: they expire.
+
+### Server list file
+
+```json
+[
+  {
+    "format": 1,
+    "host": "play.example.net",
+    "port": 19132,
+    "name": "Example SMP",
+    "tagline": "SEASON 3 | SURVIVAL",
+    "description": "Longer text for the detail page.",
+    "creator": "Example Team",
+    "images": {
+      "banner": "https://example.net/card/banner.png",
+      "background": "https://example.net/card/background.png",
+      "logo": "https://example.net/card/logo.png",
+      "creator": "https://example.net/card/creator.png",
+      "card": "https://example.net/card/card.png"
+    },
+    "news": { "title": "Season 3 is live", "description": "New map, reset economy." },
+    "activities": [
+      { "title": "Skyblock", "subtitle": "Start on one island", "description": "Grow your island.", "image": "https://example.net/card/skyblock.png" }
+    ]
+  },
+  { "format": 1, "host": "mini.example.net", "port": 19133, "name": "Example Minigames" }
+]
 ```
 
-`mise run package` writes `dist/@__NAMESPACE__/__MOD__/` (`__NAMESPACE_____MOD_SNAKE__.dll` and `amml.hcl`). `mise run install --instance <name>` runs `package`, then copies it into `%LOCALAPPDATA%\amml\instances\<name>\mods\amml\@__NAMESPACE__\__MOD__\`. Close the game first.
+### Details file
 
-`mise run manifest` rewrites the `uses` block of `src/amml/amml.hcl` from `USES` in `src/amml/src/template_mod.rs`; a test fails when the two differ. `mise run compat --exe <exe>` checks the packaged mod in `dist/` against a game build.
+The same object without an address. A `host` or `port` in a details file is ignored, so a details file can never change where you join.
 
-## Mod lifecycle
+```json
+{
+  "format": 1,
+  "tagline": "SEASON 3",
+  "creator": "Example Team",
+  "images": { "banner": "https://example.net/card/banner.png" },
+  "news": { "title": "Season 3", "description": "Live now." }
+}
+```
 
-- Listen only in `load` and `enable`. The loader refuses a listen at any other time. `disable` drops the `Listener` values; no listener runs once `disable` starts.
-- A read of the game gives `None` and a call gives `Err` when the game cannot serve it (no world, the build lacks the feature). Handle both. Do not branch on the game build.
-- The link to the mod manager is `ManagerLink::start_without_frame` (or `ManagerLink::start` with an egui layer) in `enable`. The link connects itself when the manager publishes its tables, and gives `LinkError::NoManager` when every mod has loaded without one. Call it on the game thread. Read the settings with `link.config::<Config>()` after `link.state()` is `Connected`.
+Anything you typed in the panel (name, tagline, description, background, logo, card) wins over the details file.
 
-Commit `Cargo.lock`. The release workflow updates it and fails if git does not track it.
+### Fields
+
+| Field | Required | Limit | Shown as |
+| --- | --- | --- | --- |
+| `format` | **yes**, must be `1` | | An object with any other value is skipped |
+| `host` | **yes** in a list file | | Join address; ignored in a details file |
+| `port` | no, default `19132` | 1–65535 | Join port; ignored in a details file |
+| `name` | no | 64 characters | Name on the card, banner and detail page |
+| `tagline` | no | 64 characters | Line under the name; the player count follows it |
+| `description` | no | 1,000 characters | Banner and detail page text |
+| `creator` | no | 64 characters | Creator line on the detail page |
+| `images.banner` | no | image | Wide image at the top of the detail page |
+| `images.background` | no | image | Banner and detail page background |
+| `images.logo` | no | image | Server logo |
+| `images.creator` | no | image | Creator logo |
+| `images.card` | no | image | Card in the server grid |
+| `news` | no | title 64, description 1,000 | One news item (an object, not a list) |
+| `activities` | no | 10 items | Activity tiles on the detail page |
+| `activities[].title`, `subtitle` | no | 64 characters | Tile title and subtitle |
+| `activities[].description` | no | 1,000 characters | Tile text |
+| `activities[].image` | no | image | Tile image; none shows a plain tile |
+
+**Images** are full URLs to PNG or JPEG files of at most 10 MB. The mod downloads them itself and the game loads them from the mod, so the game never contacts your host.
+
+### Missing or broken values
+
+- **A missing field** shows what the mod shows today. The name and tagline fall back to the server's own name. A missing banner uses the background, a missing creator image uses the logo, and a missing card uses the background.
+- **Text over a limit** is cut, and activities past 10 are dropped.
+- **A bad image** (not PNG or JPEG, over 10 MB, unreachable) is left out, or keeps its last downloaded copy. The rest still shows.
+- **A bad server object** in a list file is skipped: no `host`, port 0, `format` other than 1, or a field of the wrong type. The other servers still show, and the mod logs one `servers refused` warning with the count.
+- **A bad file** keeps the last good copy, and the mod logs one `details not read` warning until the URL works again. That covers a file that isn't JSON, is over 256 KB, or has only skipped servers.
+- **Unknown fields** are ignored, so later formats can add fields.
+- **Repeated `host:port`:** the first one is kept.
+
+### Updates
+
+The mod fetches each URL when you set it, then every 10 minutes while the game runs. It downloads images again only when the file changed. The last good file and its images are kept in the mod's data folder, so they show right away at the next start.
 
 ## License
 
