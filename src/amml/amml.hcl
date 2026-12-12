@@ -58,14 +58,15 @@ uses {
 
 listing {
   title       = "Servers"
-  summary     = "TODO"
+  summary     = "Put your own servers on the Servers tab, with their own images, taglines and activities."
   description = <<-EOT
-    TODO
+    Customize the Servers tab with your own featured servers. Add them in the mod settings or load them from a
+    server list URL, with custom images, taglines, news and activities, and the live player count.
   EOT
   authors     = ["Charles R. Portwood II"]
   license     = "BSD-3-Clause"
   source      = "https://github.com/alaydriem/amml-servers"
   homepage    = "https://github.com/alaydriem/amml-servers#readme"
-  tags        = ["TODO"]
+  tags        = ["servers", "multiplayer", "client", "ui"]
   icon        = "icon.png"
 }
