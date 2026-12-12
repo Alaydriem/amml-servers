@@ -19,8 +19,8 @@ dependencies = [
 
 [[package]]
 name = "amm-abi"
-version = "26.70.1"
-source = "git+https://github.com/Alaydriem/amml-modmanager.git?tag=26.70.1#e8969c4dd1a952c97e19fd085d8141f655ab587c"
+version = "26.70.3"
+source = "git+https://github.com/Alaydriem/amml-modmanager.git?tag=26.70.3#15401f6320caf33200059a633860d53788051ad4"
 dependencies = [
  "amm-core",
  "amml-api",
@@ -29,26 +29,32 @@ dependencies = [
 
 [[package]]
 name = "amm-client"
-version = "26.70.1"
-source = "git+https://github.com/Alaydriem/amml-modmanager.git?tag=26.70.1#e8969c4dd1a952c97e19fd085d8141f655ab587c"
+version = "26.70.3"
+source = "git+https://github.com/Alaydriem/amml-modmanager.git?tag=26.70.3#15401f6320caf33200059a633860d53788051ad4"
 dependencies = [
  "amm-abi",
  "amm-core",
  "amml-api",
+ "amml-hub-protocol",
+ "base64 0.22.1",
  "curia",
  "hcl-rs",
+ "schemars",
  "serde",
+ "serde_json",
+ "thiserror",
  "tracing-subscriber",
  "windows-sys 0.61.2",
 ]
 
 [[package]]
 name = "amm-core"
-version = "26.70.1"
-source = "git+https://github.com/Alaydriem/amml-modmanager.git?tag=26.70.1#e8969c4dd1a952c97e19fd085d8141f655ab587c"
+version = "26.70.3"
+source = "git+https://github.com/Alaydriem/amml-modmanager.git?tag=26.70.3#15401f6320caf33200059a633860d53788051ad4"
 dependencies = [
  "amml-abi",
  "amml-api",
+ "amml-hub-protocol",
  "arc-swap",
  "bytemuck",
  "curia",
@@ -62,13 +68,13 @@ dependencies = [
 
 [[package]]
 name = "amml-abi"
-version = "26.70.1"
-source = "git+https://github.com/Alaydriem/amml.git?tag=26.70.1#d352b3d2da5d3c08b50e89fe00134b4e447645f9"
+version = "26.70.3"
+source = "git+https://github.com/Alaydriem/amml.git?tag=26.70.3#3534a016aeabe042d0e8432cdaad5d1416bbbdc3"
 
 [[package]]
 name = "amml-api"
-version = "26.70.1"
-source = "git+https://github.com/Alaydriem/amml.git?tag=26.70.1#d352b3d2da5d3c08b50e89fe00134b4e447645f9"
+version = "26.70.3"
+source = "git+https://github.com/Alaydriem/amml.git?tag=26.70.3#3534a016aeabe042d0e8432cdaad5d1416bbbdc3"
 dependencies = [
  "amml-abi",
  "amml-runtime",
@@ -78,8 +84,8 @@ dependencies = [
 
 [[package]]
 name = "amml-data"
-version = "26.70.1"
-source = "git+https://github.com/Alaydriem/amml.git?tag=26.70.1#d352b3d2da5d3c08b50e89fe00134b4e447645f9"
+version = "26.70.3"
+source = "git+https://github.com/Alaydriem/amml.git?tag=26.70.3#3534a016aeabe042d0e8432cdaad5d1416bbbdc3"
 dependencies = [
  "hcl-rs",
  "pelite",
@@ -89,8 +95,8 @@ dependencies = [
 
 [[package]]
 name = "amml-derive"
-version = "26.70.1"
-source = "git+https://github.com/Alaydriem/amml.git?tag=26.70.1#d352b3d2da5d3c08b50e89fe00134b4e447645f9"
+version = "26.70.3"
+source = "git+https://github.com/Alaydriem/amml.git?tag=26.70.3#3534a016aeabe042d0e8432cdaad5d1416bbbdc3"
 dependencies = [
  "amml-data",
  "clap",
@@ -103,9 +109,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "amml-hub-protocol"
+version = "26.70.3"
+source = "git+https://github.com/Alaydriem/amml.git?tag=26.70.3#3534a016aeabe042d0e8432cdaad5d1416bbbdc3"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
 name = "amml-runtime"
-version = "26.70.1"
-source = "git+https://github.com/Alaydriem/amml.git?tag=26.70.1#d352b3d2da5d3c08b50e89fe00134b4e447645f9"
+version = "26.70.3"
+source = "git+https://github.com/Alaydriem/amml.git?tag=26.70.3#3534a016aeabe042d0e8432cdaad5d1416bbbdc3"
 dependencies = [
  "amml-abi",
  "amml-data",
@@ -206,6 +222,12 @@ name = "autocfg"
 version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
+
+[[package]]
+name = "base64"
+version = "0.22.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
 
 [[package]]
 name = "base64"
@@ -383,6 +405,12 @@ name = "derive_pod"
 version = "0.1.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f6579ea71cdf01b8ec995719df66f69ea2a08ea6406d0a4485a666a55f234c1a"
+
+[[package]]
+name = "dyn-clone"
+version = "1.0.20"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d0881ea181b1df73ff77ffaaf9c7544ecc11e82fba9b5f27b262a3c73a332555"
 
 [[package]]
 name = "env_filter"
@@ -860,6 +888,26 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
 
 [[package]]
+name = "ref-cast"
+version = "1.0.27"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7e440fb4e4b4147295338efb76001ab9e4efc0e5839df2c47fc5ac2381d365c3"
+dependencies = [
+ "ref-cast-impl",
+]
+
+[[package]]
+name = "ref-cast-impl"
+version = "1.0.27"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "92ecd8964f8453721699a1ed72037b0db49ce2f5a5138486ee89bed6f67cdf3a"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 3.0.10",
+]
+
+[[package]]
 name = "regex"
 version = "1.13.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -963,6 +1011,31 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f"
 
 [[package]]
+name = "schemars"
+version = "1.2.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ab508826f74a77ca9d5aba6ff19b522583ee3eaf28a19384ff3d0e5835fadf6e"
+dependencies = [
+ "dyn-clone",
+ "ref-cast",
+ "schemars_derive",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "schemars_derive"
+version = "1.2.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e1c3a92094fa7d61aa124645844facb6b554dfc797136d0f5fd1f890e2bffc69"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "serde_derive_internals",
+ "syn 3.0.10",
+]
+
+[[package]]
 name = "scopeguard"
 version = "1.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -999,6 +1072,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "serde_derive_internals"
+version = "0.30.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f852137cce035d6a4df67ccce505ff6b3e9fd3a10e3e52b24dc71e650bb1a9bd"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 3.0.10",
+]
+
+[[package]]
 name = "serde_json"
 version = "1.0.154"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1015,7 +1099,7 @@ dependencies = [
 
 [[package]]
 name = "servers-amml"
-version = "26.70.1"
+version = "26.70.0"
 dependencies = [
  "amm-client",
  "amm-core",
@@ -1032,7 +1116,7 @@ dependencies = [
 
 [[package]]
 name = "servers-core"
-version = "26.70.1"
+version = "26.70.0"
 dependencies = [
  "rustls",
  "serde",
@@ -1272,7 +1356,7 @@ version = "3.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d14ef2a0a9a4a8ae4425f87bf7e33a29dcbb7ccfa382d5becaae62dca7e588a4"
 dependencies = [
- "base64",
+ "base64 0.23.1",
  "log",
  "percent-encoding",
  "rustls",
@@ -1288,7 +1372,7 @@ version = "0.7.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cab9375d563e483ef4fa1268fbd7c0fefc0e39598920872e1e7eff4f05210b57"
 dependencies = [
- "base64",
+ "base64 0.23.1",
  "http",
  "httparse",
  "log",
