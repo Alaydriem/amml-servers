@@ -11,10 +11,10 @@ license = "BSD-3-Clause"
 publish = false
 
 [workspace.dependencies]
-# AMML and the mod manager at release tag 26.70.1 (the mod manager takes amml from the same tag).
-amm-client = { git = "https://github.com/Alaydriem/amml-modmanager.git", tag = "26.70.1", default-features = false }
-amm-core = { git = "https://github.com/Alaydriem/amml-modmanager.git", tag = "26.70.1" }
-amml-api = { git = "https://github.com/Alaydriem/amml.git", tag = "26.70.1" }
+# AMML and the mod manager at release tag 26.70.3 (the mod manager takes amml from the same tag).
+amm-client = { git = "https://github.com/Alaydriem/amml-modmanager.git", tag = "26.70.3", default-features = false }
+amm-core = { git = "https://github.com/Alaydriem/amml-modmanager.git", tag = "26.70.3" }
+amml-api = { git = "https://github.com/Alaydriem/amml.git", tag = "26.70.3" }
 curia = "=0.2.2"
 hcl-rs = "=0.19.8"
 serde_json = "1"
