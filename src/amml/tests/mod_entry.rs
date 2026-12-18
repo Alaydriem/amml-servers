@@ -309,3 +309,11 @@ fn the_descriptor_parses_with_the_mod_manager_checker() {
 
     assert!(descriptor.settings.iter().flat_map(|section| section.fields.iter()).all(|field| field.path != "banner"));
 }
+
+#[test]
+fn a_config_without_main_menu_turns_it_on() {
+    let config = ServersConfig::parse("source = { mode = \"list\", url = \"\" }\n").unwrap();
+    assert!(config.main_menu);
+    let off = ServersConfig::parse("main_menu = false\n").unwrap();
+    assert!(!off.main_menu);
+}

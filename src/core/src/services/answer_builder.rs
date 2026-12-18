@@ -6,6 +6,11 @@ use crate::{Catalog, CatalogEntry, ImageKind, ImageSource, ServerRecord};
 const LAYOUT_ID: &str = "5c0a7d4e-3b1f-4f6a-9d2e-0a3311000001";
 const BANNER_FAB_ID: &str = "5c0a7d4e-3b1f-4f6a-9d2e-0a3311000002";
 const LIST_FAB_ID: &str = "PortalsAllServersStaticPreFab";
+const MAIN_MENU_ID: &str = "5c0a7d4e-3b1f-4f6a-9d2e-0a3311000003";
+const JOIN_ROW_ID: &str = "5c0a7d4e-3b1f-4f6a-9d2e-0a3311000004";
+const KEEP_PLAYING_ID: &str = "5c0a7d4e-3b1f-4f6a-9d2e-0a3311000005";
+// The servers in the start screen's "Join the action" row.
+const JOIN_ROW_TILES: usize = 3;
 const CREATOR_ID: &str = "a3311a3311a3311a";
 const CREATOR_NAME: &str = "Servers";
 const DETAIL_PAGE_PREFIX: &str = "mcd_experiencepdp_";
@@ -67,7 +72,69 @@ impl<'a> AnswerBuilder<'a> {
         })
     }
 
-    /// Our fabs whose id is in `ids`; all of them when `ids` is empty or
+    /// The start screen layout of the Ore UI main menu: the first servers as the "Join the action" row (left out
+    /// without servers), then the "Keep playing" row, which the game fills itself.
+    pub fn main_menu(&self) -> Value {
+        let fabs = self.main_menu_fabs();
+        json!({
+            "result": {
+                "layoutStructure": {
+                    "id": MAIN_MENU_ID,
+                    "title": {"value": ""},
+                    "refreshPolicy": Self::refresh_policy(),
+                    "body": {"fabs": fabs},
+                }
+            }
+        })
+    }
+
+    fn main_menu_fabs(&self) -> Vec<Value> {
+        let mut fabs = Vec::new();
+        if !self.catalog.entries().is_empty() {
+            fabs.push(self.join_row());
+        }
+        fabs.push(json!({
+            "$type": "ClientDrivenRecentlyPlayedFab",
+            "id": KEEP_PLAYING_ID,
+            "title": {"value": "Keep playing"},
+            "refreshPolicy": Self::refresh_policy(),
+        }));
+        fabs
+    }
+
+    fn join_row(&self) -> Value {
+        let tiles: Vec<Value> =
+            self.catalog.entries().iter().take(JOIN_ROW_TILES).map(|entry| self.experience_tile(entry)).collect();
+        json!({
+            "$type": "TileListFab",
+            "id": JOIN_ROW_ID,
+            "variant": "row",
+            "title": {"value": "Join the action"},
+            "refreshPolicy": Self::refresh_policy(),
+            "pageableTiles": {
+                "$type": "PageableTiles",
+                "tiles": tiles,
+            },
+        })
+    }
+
+    fn experience_tile(&self, entry: &CatalogEntry) -> Value {
+        let mut tile = Map::new();
+        tile.insert("$type".into(), json!("ExperienceTile"));
+        tile.insert("experienceId".into(), json!(entry.id));
+        tile.insert("title".into(), json!({"value": entry.name()}));
+        tile.insert("creatorName".into(), json!(Self::creator_name(entry)));
+        tile.insert("creatorId".into(), json!(CREATOR_ID));
+        tile.insert("linksTo".into(), Self::links_to(entry));
+        tile.insert("motd".into(), json!([{"value": entry.card_line()}]));
+        tile.insert("description".into(), json!({"value": entry.description()}));
+        self.set_image(&mut tile, "featuredDisplayImage", entry.image(ImageKind::Card));
+        self.set_image(&mut tile, "backgroundImage", entry.image(ImageKind::Background));
+        self.set_image(&mut tile, "logoImage", entry.image(ImageKind::Logo));
+        Value::Object(tile)
+    }
+
+    /// Our fabs whose id is in `ids`, the main menu rows included; the Servers tab fabs when `ids` is empty or
     /// names none of ours.
     pub fn fabs(&self, ids: &[&str]) -> Value {
         let mut all = Vec::new();
@@ -80,8 +147,12 @@ impl<'a> AnswerBuilder<'a> {
                 all.push(self.detail_page_fab(entry));
             }
         }
-        let wanted: Vec<Value> =
-            all.iter().filter(|fab| fab["id"].as_str().is_some_and(|id| ids.contains(&id))).cloned().collect();
+        let wanted: Vec<Value> = all
+            .iter()
+            .chain(self.main_menu_fabs().iter())
+            .filter(|fab| fab["id"].as_str().is_some_and(|id| ids.contains(&id)))
+            .cloned()
+            .collect();
         let fabs = if wanted.is_empty() { all } else { wanted };
         json!({"result": {"fabs": fabs}})
     }
