@@ -6,12 +6,20 @@ use servers_core::{Catalog, ServerRecord};
 use crate::{ConfigError, ServerItem, SourceConfig};
 
 /// The mod's saved settings, read from `config.hcl` through the manager. A missing key keeps its default.
-#[derive(Debug, Clone, Default, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(default)]
 pub struct ServersConfig {
     pub source: SourceConfig,
     #[serde(deserialize_with = "ServerItem::list")]
     pub servers: Vec<ServerRecord>,
+    /// Whether the start screen's "Join the action" row shows these servers (the `MainMenu` layout goes to the mod).
+    pub main_menu: bool,
+}
+
+impl Default for ServersConfig {
+    fn default() -> Self {
+        Self { source: SourceConfig::default(), servers: Vec::new(), main_menu: true }
+    }
 }
 
 impl ServersConfig {

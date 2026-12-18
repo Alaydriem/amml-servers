@@ -164,6 +164,8 @@ impl LocalServer {
             Self::json(answers.blob())
         } else if path.starts_with("/api/v1.0/layout/servertab") {
             Self::json(answers.layout())
+        } else if path.starts_with("/api/v1.0/layout/mainmenu") {
+            Self::json(answers.main_menu())
         } else if let Some(segment) = path.strip_prefix("/api/v1.0/layout/").filter(|rest| rest.starts_with("mcd_")) {
             AnswerBuilder::detail_page_experience(segment)
                 .and_then(|id| answers.detail_page(id))

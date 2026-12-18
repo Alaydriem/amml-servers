@@ -32,3 +32,14 @@ ureq = { version = "3", default-features = false, features = ["rustls-no-provide
 unwrap_used = "deny"
 expect_used = "deny"
 
+
+# Local development only: builds the amml crates from the amml working tree next to this repo instead of the git tag
+# above (all of them, so the mod manager crates and amml-api share one amml-abi). Remove this block (or move the tags)
+# once amml is released with the API this branch needs.
+[patch."https://github.com/Alaydriem/amml.git"]
+amml-abi = { path = "../amml/loader/abi" }
+amml-api = { path = "../amml/sdk/api" }
+amml-data = { path = "../amml/derive/data" }
+amml-derive = { path = "../amml/derive/cli" }
+amml-hub-protocol = { path = "../amml/hub/protocol" }
+amml-runtime = { path = "../amml/loader/runtime" }

@@ -25,6 +25,13 @@ section "source" {
     default     = ""
     apply       = "Live"
   }
+  field "main_menu" {
+    label   = "Servers on the start screen"
+    help    = "Shows the first three servers in the start screen's Join the action row"
+    kind    = "bool"
+    default = true
+    apply   = "Live"
+  }
 }
 
 section "servers" {
