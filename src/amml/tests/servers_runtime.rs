@@ -431,3 +431,60 @@ fn refused_items_of_a_list_file_are_reported_once() {
     );
     runtime.withdraw(&ctx);
 }
+
+fn listed() -> ServersConfig {
+    ServersConfig { servers: vec![record("A", "a.example")], ..ServersConfig::default() }
+}
+
+#[test]
+fn apply_routes_the_main_menu_by_default() {
+    let fake = game();
+    let (mut runtime, _dir) = runtime();
+
+    runtime.apply(&fake.ctx(), &listed());
+
+    assert!(fake.main_menu());
+    runtime.withdraw(&fake.ctx());
+}
+
+#[test]
+fn apply_with_main_menu_off_leaves_it_to_microsoft() {
+    let fake = game();
+    let (mut runtime, _dir) = runtime();
+
+    runtime.apply(&fake.ctx(), &ServersConfig { main_menu: false, ..listed() });
+
+    assert!(fake.server_list_source().is_some());
+    assert!(!fake.main_menu());
+    runtime.withdraw(&fake.ctx());
+}
+
+#[test]
+fn turning_the_main_menu_off_and_on_follows_live() {
+    let fake = game();
+    let (mut runtime, _dir) = runtime();
+    let ctx = fake.ctx();
+    runtime.apply(&ctx, &listed());
+
+    runtime.apply(&ctx, &ServersConfig { main_menu: false, ..listed() });
+    assert!(!fake.main_menu());
+    runtime.apply(&ctx, &listed());
+    assert!(fake.main_menu());
+    runtime.withdraw(&ctx);
+    assert!(!fake.main_menu());
+}
+
+#[test]
+fn a_new_source_gets_the_main_menu_again() {
+    let fake = game();
+    let (mut runtime, _dir) = runtime();
+    let ctx = fake.ctx();
+    runtime.apply(&ctx, &listed());
+    runtime.apply(&ctx, &ServersConfig::default());
+    assert!(!fake.main_menu());
+
+    runtime.apply(&ctx, &listed());
+
+    assert!(fake.main_menu());
+    runtime.withdraw(&ctx);
+}

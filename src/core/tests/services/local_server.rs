@@ -370,3 +370,12 @@ fn local_server_a_trickling_client_is_dropped_at_the_total_deadline_while_others
     assert!(started.elapsed() < Duration::from_millis(1800));
     assert!(server.failed_requests() >= 1);
 }
+
+#[test]
+fn main_menu_path_answers_the_layout() {
+    let (server, _dir) = start();
+    server.replace(catalog(&server, vec![record("One", "play.example.net", 19132)]));
+    let (status, _, body) = send(&server, "POST", "/api/v1.0/layout/MainMenu?x=1", "{}");
+    assert_eq!(status, 200);
+    assert_eq!(json(&body)["result"]["layoutStructure"]["body"]["fabs"][0]["$type"], "TileListFab");
+}

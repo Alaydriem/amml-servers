@@ -473,3 +473,74 @@ fn join_names_the_resolved_name() {
     assert_eq!(join["result"]["ipV4Address"], "play.example.net");
     assert_eq!(join["result"]["port"], 19140);
 }
+
+fn main_menu_fabs(c: &Catalog) -> Vec<serde_json::Value> {
+    let menu = AnswerBuilder::new(c).main_menu();
+    let structure = &menu["result"]["layoutStructure"];
+    assert_eq!(structure["title"]["value"], "");
+    assert_eq!(structure["refreshPolicy"]["timeToLiveInSeconds"], 5);
+    structure["body"]["fabs"].as_array().unwrap().clone()
+}
+
+#[test]
+fn main_menu_lists_the_first_three_servers() {
+    let names = ["One", "Two", "Three", "Four"];
+    let c = catalog(names.iter().enumerate().map(|(i, n)| record(n, "a.net", 19132 + i as u16)).collect());
+    let fabs = main_menu_fabs(&c);
+    assert_eq!(fabs.len(), 2);
+    let row = &fabs[0];
+    assert_eq!(row["$type"], "TileListFab");
+    assert_eq!(row["title"]["value"], "Join the action");
+    assert_eq!(row["variant"], "row");
+    assert_eq!(row["pageableTiles"]["$type"], "PageableTiles");
+    let tiles = row["pageableTiles"]["tiles"].as_array().unwrap();
+    assert_eq!(tiles.len(), 3);
+    for (index, tile) in tiles.iter().enumerate() {
+        let id = Catalog::slot_id(index);
+        assert_eq!(tile["$type"], "ExperienceTile");
+        assert_eq!(tile["experienceId"], id.as_str());
+        assert_eq!(tile["title"]["value"], names[index]);
+        assert_eq!(tile["creatorName"], "Servers");
+        assert_eq!(tile["linksTo"]["id"], AnswerBuilder::detail_page_id(&id).as_str());
+        assert_eq!(tile["linksTo"]["type"], "layout");
+        assert_eq!(tile["featuredDisplayImage"]["full"]["url"], "http://127.0.0.1:5000/img/card.png");
+        assert_eq!(tile["backgroundImage"]["half"]["url"], "http://127.0.0.1:5000/img/bg.png");
+        assert_eq!(tile["logoImage"]["quarter"]["url"], "http://127.0.0.1:5000/img/logo.png");
+        assert_eq!(tile["motd"][0]["value"], format!("{} motd", names[index]));
+        assert_eq!(tile["description"]["value"], format!("{} description", names[index]));
+    }
+    assert_eq!(fabs[1]["$type"], "ClientDrivenRecentlyPlayedFab");
+    assert_eq!(fabs[1]["title"]["value"], "Keep playing");
+}
+
+#[test]
+fn main_menu_with_one_server_has_one_tile() {
+    let fabs = main_menu_fabs(&catalog(vec![record("One", "a.net", 1)]));
+    assert_eq!(fabs[0]["pageableTiles"]["tiles"].as_array().unwrap().len(), 1);
+    assert_eq!(fabs[1]["$type"], "ClientDrivenRecentlyPlayedFab");
+}
+
+#[test]
+fn main_menu_without_servers_has_only_keep_playing() {
+    let fabs = main_menu_fabs(&catalog(vec![]));
+    assert_eq!(fabs.len(), 1);
+    assert_eq!(fabs[0]["$type"], "ClientDrivenRecentlyPlayedFab");
+}
+
+#[test]
+fn fabs_for_the_main_menu_row_ids_give_those_rows() {
+    let c = catalog(vec![record("One", "a.net", 1)]);
+    let builder = AnswerBuilder::new(&c);
+    let rows = main_menu_fabs(&c);
+    let join_id = rows[0]["id"].as_str().unwrap();
+    let keep_id = rows[1]["id"].as_str().unwrap();
+    let answered = builder.fabs(&[join_id, keep_id]);
+    let fabs = answered["result"]["fabs"].as_array().unwrap();
+    assert_eq!(fabs.len(), 2);
+    assert_eq!(fabs[0], rows[0]);
+    assert_eq!(fabs[1], rows[1]);
+    let unknown = builder.fabs(&["nothing"]);
+    let types: Vec<&str> =
+        unknown["result"]["fabs"].as_array().unwrap().iter().map(|fab| fab["$type"].as_str().unwrap()).collect();
+    assert_eq!(types, ["ExperienceFab", "ExperienceListFab"]);
+}

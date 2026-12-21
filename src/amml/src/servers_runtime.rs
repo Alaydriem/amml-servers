@@ -35,6 +35,8 @@ pub struct ServersRuntime {
     current: String,
     refused: Option<String>,
     catalog_held: bool,
+    // The main menu setting the loader last took for the current source; `None` until sent for it.
+    main_menu: Option<bool>,
 }
 
 impl ServersRuntime {
@@ -55,6 +57,7 @@ impl ServersRuntime {
             current: String::new(),
             refused: None,
             catalog_held: false,
+            main_menu: None,
         }
     }
 
@@ -73,8 +76,28 @@ impl ServersRuntime {
         };
         let wanted = if serving { self.serve(ctx) } else { String::new() };
         self.publish(ctx, wanted, config.source.mode);
+        self.publish_main_menu(ctx);
         if !serving {
             self.stop();
+        }
+    }
+
+    // Tells the loader whether the start screen's `MainMenu` layout goes to the source, once per source and change.
+    // Without a source there is nothing to send: the loader ended the setting with the source.
+    fn publish_main_menu(&mut self, ctx: &Ctx) {
+        if self.current.is_empty() {
+            self.main_menu = None;
+            return;
+        }
+        let wanted = self.config.main_menu;
+        if self.main_menu == Some(wanted) {
+            return;
+        }
+        self.main_menu = Some(wanted);
+        let routed = if wanted { "true" } else { "false" };
+        match ctx.network().set_main_menu(wanted) {
+            Ok(()) => ctx.log().info("main menu", &[("routed", routed)]),
+            Err(error) => ctx.log().warn("main menu not changed", &[("error", &format!("{error:?}"))]),
         }
     }
 
@@ -246,6 +269,7 @@ impl ServersRuntime {
         match ctx.network().set_server_list_source(&wanted) {
             Ok(()) => {
                 self.refused = None;
+                self.main_menu = None;
                 self.current = wanted.clone();
                 match (wanted.is_empty(), mode) {
                     (true, _) => log.info("source withdrawn", &[]),
