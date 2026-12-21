@@ -1,7 +1,7 @@
 namespace    = "alaydriem"
 name         = "servers"
 display_name = "Servers"
-version      = "26.70.0"
+version      = "26.71.1"
 author       = "Alaydriem"
 config_path  = "config.hcl"
 
